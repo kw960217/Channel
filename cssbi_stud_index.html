@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CSSBI CFS Stud Properties · CSA S136-07 R2</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#F9FAFB;--surface:#FFFFFF;--border:#E5E7EB;--border2:#D1D5DB;
+  --text:#111827;--muted:#6B7280;--subtle:#9CA3AF;
+  --blue:#2563EB;--blue-l:#EFF6FF;--blue-m:#BFDBFE;
+  --navy:#1E3A5F;--gold:#D97706;--gold-l:#FFFBEB;
+  --ok:#16A34A;--ok-bg:#F0FDF4;
+  --mono:'JetBrains Mono',monospace;--sans:'Inter',sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+html,body{height:100%;background:var(--bg);color:var(--text);font-family:var(--sans);font-size:13px;}
+
+/* ── Header ── */
+header{
+  background:var(--navy);padding:0 24px;height:56px;
+  display:flex;align-items:center;justify-content:space-between;
+  position:sticky;top:0;z-index:100;
+}
+.logo{display:flex;align-items:center;gap:10px;}
+.logo-icon{width:28px;height:28px;background:var(--blue);border-radius:6px;
+  display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.logo-icon svg{width:16px;height:16px;}
+.logo-text{font-size:15px;font-weight:600;color:#fff;line-height:1.2;}
+.logo-sub{font-size:10px;color:rgba(255,255,255,.55);font-family:var(--mono);letter-spacing:.04em;}
+.header-badge{font-family:var(--mono);font-size:10px;color:rgba(255,255,255,.6);
+  border:1px solid rgba(255,255,255,.2);padding:3px 10px;border-radius:4px;letter-spacing:.04em;}
+
+/* ── Controls bar ── */
+.controls{
+  background:var(--surface);border-bottom:1px solid var(--border);
+  padding:12px 24px;display:flex;align-items:center;gap:12px;flex-wrap:wrap;
+}
+.ctrl-group{display:flex;align-items:center;gap:6px;}
+.ctrl-label{font-size:10px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;
+  color:var(--muted);white-space:nowrap;}
+select,input[type=text]{
+  background:var(--bg);border:1px solid var(--border2);color:var(--text);
+  font-family:var(--mono);font-size:11px;padding:5px 9px;border-radius:5px;
+  outline:none;transition:border-color .12s;
+}
+select:focus,input[type=text]:focus{border-color:var(--blue);box-shadow:0 0 0 2px rgba(37,99,235,.1);}
+.search-wrap{position:relative;flex:1;min-width:160px;max-width:240px;}
+.search-wrap input{width:100%;padding-left:28px;}
+.search-icon{position:absolute;left:8px;top:50%;transform:translateY(-50%);
+  color:var(--muted);font-size:12px;pointer-events:none;}
+.count-badge{font-family:var(--mono);font-size:10px;color:var(--muted);
+  background:var(--bg);border:1px solid var(--border);padding:3px 8px;border-radius:12px;
+  margin-left:auto;}
+.sort-btn{background:none;border:1px solid var(--border2);color:var(--muted);
+  font-size:10px;font-family:var(--mono);padding:4px 9px;border-radius:4px;cursor:pointer;
+  transition:all .12s;white-space:nowrap;}
+.sort-btn:hover{border-color:var(--blue);color:var(--blue);background:var(--blue-l);}
+.sort-btn.active{border-color:var(--blue);color:var(--blue);background:var(--blue-l);font-weight:600;}
+
+/* ── Main layout ── */
+.shell{display:grid;grid-template-columns:300px 1fr;height:calc(100vh - 56px - 54px);}
+
+/* ── Left: section list ── */
+.list-panel{
+  background:var(--surface);border-right:1px solid var(--border);
+  overflow-y:auto;scrollbar-width:thin;scrollbar-color:var(--border) transparent;
+}
+.list-group-header{
+  padding:6px 16px;font-size:9px;font-weight:700;letter-spacing:.12em;
+  text-transform:uppercase;color:var(--muted);background:var(--bg);
+  border-bottom:1px solid var(--border);position:sticky;top:0;z-index:1;
+}
+.list-item{
+  padding:9px 16px;border-bottom:1px solid var(--border);cursor:pointer;
+  display:flex;align-items:center;justify-content:space-between;
+  transition:background .1s;
+}
+.list-item:hover{background:var(--blue-l);}
+.list-item.active{background:var(--blue-l);border-left:3px solid var(--blue);}
+.list-item.active .item-id{color:var(--blue);}
+.item-id{font-family:var(--mono);font-size:12px;font-weight:600;color:var(--text);}
+.item-meta{font-size:10px;color:var(--muted);text-align:right;line-height:1.4;}
+.item-badges{display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end;margin-top:2px;}
+.badge{font-size:9px;font-weight:600;padding:1px 5px;border-radius:3px;font-family:var(--mono);}
+.badge-d{background:var(--blue-m);color:#1D4ED8;}
+.badge-t{background:#E0E7FF;color:#4338CA;}
+
+/* ── Right: detail panel ── */
+.detail-panel{
+  overflow-y:auto;padding:24px;background:var(--bg);
+  scrollbar-width:thin;scrollbar-color:var(--border) transparent;
+}
+.empty-state{
+  height:100%;display:flex;flex-direction:column;align-items:center;
+  justify-content:center;gap:10px;color:var(--muted);
+}
+.empty-icon{font-size:40px;opacity:.3;}
+.empty-text{font-size:13px;}
+
+/* ── Section detail ── */
+.detail-header{
+  background:var(--surface);border:1px solid var(--border);border-radius:10px;
+  padding:20px 24px;margin-bottom:16px;
+}
+.detail-id{font-size:24px;font-weight:700;font-family:var(--mono);color:var(--navy);
+  letter-spacing:.02em;}
+.detail-sub{font-size:11px;color:var(--muted);margin-top:3px;}
+.detail-dims{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap;}
+.dim-pill{display:flex;flex-direction:column;background:var(--bg);border:1px solid var(--border);
+  border-radius:6px;padding:7px 12px;min-width:70px;}
+.dim-label{font-size:9px;font-weight:600;color:var(--muted);letter-spacing:.06em;text-transform:uppercase;}
+.dim-value{font-family:var(--mono);font-size:14px;font-weight:600;color:var(--navy);margin-top:2px;}
+.dim-unit{font-size:9px;color:var(--muted);}
+
+/* SVG diagram */
+.detail-diagram{
+  background:var(--surface);border:1px solid var(--border);border-radius:10px;
+  padding:16px;margin-bottom:16px;display:flex;align-items:center;justify-content:center;
+  position:relative;min-height:220px;
+}
+.detail-diagram::before{
+  content:'';position:absolute;inset:0;border-radius:10px;pointer-events:none;
+  background-image:linear-gradient(var(--border) 1px,transparent 1px),
+    linear-gradient(90deg,var(--border) 1px,transparent 1px);
+  background-size:24px 24px;opacity:.5;
+}
+#secDiagram{position:relative;z-index:1;overflow:visible;}
+
+/* Property tables */
+.prop-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px;}
+@media(max-width:900px){.prop-grid{grid-template-columns:1fr;}}
+.prop-card{background:var(--surface);border:1px solid var(--border);border-radius:8px;overflow:hidden;}
+.prop-card-title{
+  padding:8px 14px;background:var(--navy);
+  font-size:9px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#fff;
+}
+.prop-row{
+  display:grid;grid-template-columns:1fr auto auto;align-items:center;
+  padding:6px 14px;border-bottom:1px solid var(--border);gap:8px;
+}
+.prop-row:last-child{border-bottom:none;}
+.prop-row:nth-child(even){background:var(--bg);}
+.prop-name{font-size:11px;color:var(--text);}
+.prop-sym{font-family:var(--mono);font-size:10px;color:var(--muted);font-style:italic;}
+.prop-value{font-family:var(--mono);font-size:12px;font-weight:600;color:var(--navy);text-align:right;}
+.prop-unit{font-size:9px;color:var(--muted);min-width:30px;text-align:right;font-family:var(--mono);}
+
+/* Footer */
+footer{
+  background:var(--surface);border-top:1px solid var(--border);
+  padding:0 24px;height:54px;display:flex;align-items:center;justify-content:space-between;
+  font-size:10px;color:var(--muted);font-family:var(--mono);
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">
+    <div class="logo-icon">
+      <svg viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <!-- C-section schematic icon -->
+        <rect x="4" y="2" width="2.5" height="12" fill="white" opacity=".9"/>
+        <rect x="4" y="2" width="8" height="2.5" fill="white" opacity=".9"/>
+        <rect x="4" y="11.5" width="8" height="2.5" fill="white" opacity=".9"/>
+        <rect x="4" y="2" width="8" height="1" fill="white"/>
+        <rect x="11.5" y="2" width="1" height="3.5" fill="white" opacity=".5"/>
+        <rect x="11.5" y="10.5" width="1" height="3.5" fill="white" opacity=".5"/>
+      </svg>
+    </div>
+    <div>
+      <div class="logo-text">CSSBI CFS Stud Properties</div>
+      <div class="logo-sub">Section Index · 45 Sections</div>
+    </div>
+  </div>
+  <a href="cfs_c_design.html" style="font-family:var(--mono);font-size:10px;color:#fff;
+      background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.3);
+      padding:4px 12px;border-radius:4px;text-decoration:none;letter-spacing:.04em;
+      transition:background .15s;" onmouseover="this.style.background='rgba(255,255,255,.25)'"
+      onmouseout="this.style.background='rgba(255,255,255,.15)'">
+      ⚡ Open Design Calculator →</a>
+    <span class="header-badge">CSA S136-07 (R2) · Table I-2 · LSD · Fy = 50 ksi</span>
+</header>
+
+<!-- Controls -->
+<div class="controls">
+  <div class="ctrl-group">
+    <span class="ctrl-label">Depth</span>
+    <select id="filterDepth" onchange="applyFilters()">
+      <option value="">All</option>
+      <option value="1000">1000 series</option>
+      <option value="800">800 series</option>
+      <option value="600">600 series</option>
+      <option value="550">550 series</option>
+      <option value="400">400 series</option>
+      <option value="362">362 series</option>
+      <option value="350">350 series</option>
+    </select>
+  </div>
+  <div class="ctrl-group">
+    <span class="ctrl-label">Flange</span>
+    <select id="filterFlange" onchange="applyFilters()">
+      <option value="">All</option>
+      <option value="250">250 (2.5")</option>
+      <option value="200">200 (2.0")</option>
+      <option value="162">162 (1.625")</option>
+    </select>
+  </div>
+  <div class="ctrl-group">
+    <span class="ctrl-label">Gage</span>
+    <select id="filterGage" onchange="applyFilters()">
+      <option value="">All</option>
+      <option value="97">97 · 12 ga · 0.1017"</option>
+      <option value="68">68 · 14 ga · 0.0713"</option>
+      <option value="54">54 · 16 ga · 0.0566"</option>
+      <option value="43">43 · 18 ga · 0.0451"</option>
+    </select>
+  </div>
+  <div class="ctrl-group">
+    <span class="ctrl-label">Sort by</span>
+    <button class="sort-btn active" id="sortId"   onclick="setSort('id')">ID</button>
+    <button class="sort-btn"         id="sortIx"   onclick="setSort('Ix')">Ix ↓</button>
+    <button class="sort-btn"         id="sortArea" onclick="setSort('Area')">Area ↓</button>
+  </div>
+  <div class="search-wrap">
+    <span class="search-icon">⌕</span>
+    <input type="text" id="search" placeholder="Search ID…" oninput="applyFilters()">
+  </div>
+  <span class="count-badge" id="countBadge">45 sections</span>
+</div>
+
+<!-- Main -->
+<div class="shell">
+  <!-- Left: list -->
+  <div class="list-panel" id="listPanel"></div>
+
+  <!-- Right: detail -->
+  <div class="detail-panel" id="detailPanel">
+    <div class="empty-state">
+      <div class="empty-icon">⊡</div>
+      <div class="empty-text">Select a section from the list</div>
+      <div style="font-size:11px;color:var(--subtle)">45 CSSBI CFS studs · CSA S136-07 R2</div>
+    </div>
+  </div>
+</div>
+
+<footer>
+  <span>CSSBI Stud Design Manual · 2007 Edition · Table I-2 · CSA S136-07 (R2)</span>
+  <span>Gross unreduced section properties · All dimensions in inches · Fy = 50 ksi (345 MPa)</span>
+</footer>
+
+<script src="cssbi_db.js"></script>
+<script>
+// DB loaded from cssbi_db.js
+const DB = CSSBI_DB;
+
+// ── State ──
+let filtered = [...DB];
+let selected = null;
+let sortKey  = 'id';
+
+// ── Gage lookup ──
+const GAGE_MAP = {0.1017:'12',0.0713:'14',0.0566:'16',0.0451:'18'};
+function gaNum(t){ return GAGE_MAP[parseFloat(t.toFixed(4))]||''; }
+
+// ── Filters & Sort ──
+function applyFilters(){
+  const depth  = document.getElementById('filterDepth').value;
+  const flange = document.getElementById('filterFlange').value;
+  const gage   = document.getElementById('filterGage').value;
+  const search = document.getElementById('search').value.trim().toLowerCase();
+
+  filtered = DB.filter(s=>{
+    if(depth  && !s.id.startsWith(depth+'S')) return false;
+    if(flange && !s.id.includes('S'+flange+'-')) return false;
+    if(gage   && !s.id.endsWith('-'+gage)) return false;
+    if(search && !s.id.toLowerCase().includes(search)) return false;
+    return true;
+  });
+
+  // Sort
+  filtered.sort((a,b)=>{
+    if(sortKey==='id') return a.id.localeCompare(b.id);
+    return b[sortKey]-a[sortKey];
+  });
+
+  renderList();
+}
+
+function setSort(key){
+  sortKey=key;
+  document.querySelectorAll('.sort-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('sort'+key.charAt(0).toUpperCase()+key.slice(1)).classList.add('active');
+  applyFilters();
+}
+
+// ── Render list ──
+function renderList(){
+  const panel = document.getElementById('listPanel');
+  document.getElementById('countBadge').textContent = filtered.length+' section'+(filtered.length!==1?'s':'');
+
+  if(!filtered.length){
+    panel.innerHTML='<div style="padding:32px;text-align:center;color:var(--muted);font-size:12px">No sections match the filters</div>';
+    return;
+  }
+
+  // Group by depth series
+  const groups={};
+  filtered.forEach(s=>{
+    const dep=s.id.split('S')[0];
+    if(!groups[dep]) groups[dep]=[];
+    groups[dep].push(s);
+  });
+
+  let html='';
+  Object.keys(groups).sort((a,b)=>b-a).forEach(dep=>{
+    html+=`<div class="list-group-header">${dep} Series — web ${DB.find(s=>s.id.startsWith(dep+'S'))?.D}" depth</div>`;
+    groups[dep].forEach(s=>{
+      const ga=gaNum(s.t);
+      const active=selected===s.id?'active':'';
+      html+=`<div class="list-item ${active}" onclick="selectSection('${s.id}')">
+        <div>
+          <div class="item-id">${s.id}</div>
+          <div class="item-meta">${s.D}" × ${s.B}" flange · t=${s.t}"</div>
+        </div>
+        <div>
+          <div class="item-meta">Ix=${s.Ix} in⁴</div>
+          <div class="item-badges">
+            <span class="badge badge-d">${s.D}"</span>
+            ${ga?`<span class="badge badge-t">${ga}ga</span>`:''}
+          </div>
+        </div>
+      </div>`;
+    });
+  });
+  panel.innerHTML=html;
+}
+
+// ── Select section ──
+function selectSection(id){
+  selected=id;
+  renderList();
+  const s=DB.find(r=>r.id===id);
+  if(!s) return;
+
+  const gage=gaNum(s.t);
+  const gageLabel=gage?` · ${gage} ga (${s.t}")`:` · t=${s.t}"`;
+
+  document.getElementById('detailPanel').innerHTML=`
+    <div class="detail-header">
+      <div class="detail-id">${s.id}</div>
+      <div class="detail-sub">CSSBI CFS Stud Section${gageLabel} · Fy = 50 ksi · CSA S136-07 R2</div>
+      <div class="detail-dims">
+        ${dimPill('Web Depth','D',s.D,'in.')}
+        ${dimPill('Flange','B',s.B,'in.')}
+        ${dimPill('Thickness','t',s.t,'in.')}
+        ${dimPill('Lip Depth','d',s.d,'in.')}
+        ${dimPill('Inner R','R',s.R,'in.')}
+        ${dimPill('Area','A',s.Area,'in²')}
+        ${dimPill('Weight','wt',s.wt,'lb/ft')}
+      </div>
+    </div>
+
+    <div class="detail-diagram">
+      <svg id="secDiagram" width="440" height="200" viewBox="0 0 440 200" overflow="visible"></svg>
+    </div>
+
+    <div class="prop-grid">
+      <div class="prop-card">
+        <div class="prop-card-title">Strong Axis  (x-x)</div>
+        ${propRow('Moment of Inertia','Ix',s.Ix,'in⁴','0.000')}
+        ${propRow('Section Modulus','Sx',s.Sx,'in³','0.000')}
+        ${propRow('Radius of Gyration','rx',s.rx,'in','0.000')}
+      </div>
+      <div class="prop-card">
+        <div class="prop-card-title">Weak Axis  (y-y)</div>
+        ${propRow('Moment of Inertia','Iy',s.Iy,'in⁴','0.000')}
+        ${propRow('Section Modulus','Sy',s.Sy,'in³','0.000')}
+        ${propRow('Radius of Gyration','ry',s.ry,'in','0.000')}
+      </div>
+      <div class="prop-card">
+        <div class="prop-card-title">Torsional Properties</div>
+        ${propRow('St Venant Torsion','J',s.J,'in⁴','0.000000')}
+        ${propRow('Warping Constant','Cw',s.Cw,'in⁶','0.0000')}
+        ${propRow('Monosymmetry Param.','j',s.j,'in','0.000')}
+        ${propRow('Polar Radius of Gyration','ro',s.ro,'in','0.000')}
+      </div>
+      <div class="prop-card">
+        <div class="prop-card-title">Position / LTB Parameters</div>
+        ${propRow('Shear Centre Distance',"x'",s.xp,'in','0.000')}
+        ${propRow('Monosymmetry Coeff.','m',s.m,'in','0.000')}
+        ${propRow('SC–CG Distance','xo',s.xo,'in','0.000')}
+      </div>
+    </div>
+  `;
+
+  drawSection(s);
+}
+
+function dimPill(label, sym, val, unit){
+  return `<div class="dim-pill">
+    <div class="dim-label">${label}</div>
+    <div class="dim-value">${typeof val==='number'?val.toFixed(val<0.1?4:3):val}</div>
+    <div class="dim-unit">${sym} · ${unit}</div>
+  </div>`;
+}
+
+function propRow(name, sym, val, unit, fmt){
+  const disp = typeof val==='number' ? fmtNum(val,fmt) : val;
+  return `<div class="prop-row">
+    <div class="prop-name">${name} <span class="prop-sym">${sym}</span></div>
+    <div class="prop-value">${disp}</div>
+    <div class="prop-unit">${unit}</div>
+  </div>`;
+}
+
+function fmtNum(val, fmt){
+  if(!fmt) return val;
+  const dec=(fmt.split('.')[1]||'').length;
+  return val.toFixed(dec);
+}
+
+// ── Draw C-section diagram ──
+function drawSection(s){
+  const svg = document.getElementById('secDiagram');
+  if(!svg) return;
+
+  const VW=440, VH=200, CX=VW/2, CY=VH/2;
+  const BLUE='#2563EB', AX='rgba(37,99,235,.14)', DIM='#9CA3AF', AMB='#D97706';
+
+  // Scale to fit
+  const totalH = s.D, totalW = s.B + s.d + 0.5; // rough
+  const sc = Math.min(160/Math.max(totalH,.1), 140/Math.max(s.B*3,.1), 55);
+  const sh = s.D*sc, sw = s.B*sc, st = Math.max(s.t*sc, 5), dl = Math.max(s.d*sc, 4);
+
+  // C-section: web on LEFT, two flanges extend RIGHT, lips at flange tips pointing INWARD
+  const wx = CX - sw*0.6;   // web left edge x
+  const wy = CY - sh/2;     // web top y
+
+  let html = `<defs>
+    <pattern id="pp" patternUnits="userSpaceOnUse" width="5" height="5" patternTransform="rotate(45)">
+      <line x1="0" y1="0" x2="0" y2="5" stroke="${BLUE}" stroke-width="0.8" opacity=".35"/>
+    </pattern>
+    <marker id="da" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="4" markerHeight="4" orient="auto-start-reverse">
+      <path d="M1 1L7 4L1 7" fill="none" stroke="${DIM}" stroke-width="1.2" stroke-linecap="round"/>
+    </marker>
+  </defs>`;
+
+  // Centroidal axes
+  html+=`<line x1="${wx-50}" y1="${wy+sh/2}" x2="${wx+sw+dl+50}" y2="${wy+sh/2}" stroke="${AX}" stroke-width="1" stroke-dasharray="8 4"/>`;
+  html+=`<line x1="${wx}" y1="${wy-40}" x2="${wx}" y2="${wy+sh+40}" stroke="${AX}" stroke-width="1" stroke-dasharray="8 4"/>`;
+  html+=`<text x="${wx+sw+dl+54}" y="${wy+sh/2+4}" fill="${DIM}" font-family="JetBrains Mono" font-size="10">x</text>`;
+  html+=`<text x="${wx+2}" y="${wy-42}" fill="${DIM}" font-family="JetBrains Mono" font-size="10">y</text>`;
+
+  // Web
+  html+=`<rect x="${wx}" y="${wy}" width="${st}" height="${sh}" fill="url(#pp)" stroke="${BLUE}" stroke-width="1.6"/>`;
+  // Top flange (extends RIGHT from top of web)
+  html+=`<rect x="${wx}" y="${wy}" width="${sw}" height="${st}" fill="url(#pp)" stroke="${BLUE}" stroke-width="1.6"/>`;
+  // Bottom flange (extends RIGHT from bottom of web)
+  html+=`<rect x="${wx}" y="${wy+sh-st}" width="${sw}" height="${st}" fill="url(#pp)" stroke="${BLUE}" stroke-width="1.6"/>`;
+  // Top lip (at right tip of top flange, points DOWN = inward)
+  html+=`<rect x="${wx+sw-st}" y="${wy+st}" width="${st}" height="${dl}" fill="url(#pp)" stroke="${BLUE}" stroke-width="1.6"/>`;
+  // Bottom lip (at right tip of bottom flange, points UP = inward)
+  html+=`<rect x="${wx+sw-st}" y="${wy+sh-st-dl}" width="${st}" height="${dl}" fill="url(#pp)" stroke="${BLUE}" stroke-width="1.6"/>`;
+
+  // Corner arcs
+  html+=`<path d="M ${wx} ${wy+st+4} Q ${wx} ${wy+st} ${wx+4} ${wy+st}" fill="none" stroke="${DIM}" stroke-width="0.8"/>`;
+  html+=`<path d="M ${wx} ${wy+sh-st-4} Q ${wx} ${wy+sh-st} ${wx+4} ${wy+sh-st}" fill="none" stroke="${DIM}" stroke-width="0.8"/>`;
+
+  // CG marker
+  const cgx=wx, cgy=wy+sh/2;
+  html+=`<line x1="${cgx-6}" y1="${cgy}" x2="${cgx+6}" y2="${cgy}" stroke="${BLUE}" stroke-width="1"/>`;
+  html+=`<line x1="${cgx}" y1="${cgy-6}" x2="${cgx}" y2="${cgy+6}" stroke="${BLUE}" stroke-width="1"/>`;
+  html+=`<circle cx="${cgx}" cy="${cgy}" r="3.5" fill="none" stroke="${BLUE}" stroke-width="1"/>`;
+
+  // Dimension lines — D (left of web)
+  const dxL=wx-34;
+  html+=`<line x1="${dxL}" y1="${wy}" x2="${dxL}" y2="${wy+sh}" stroke="${DIM}" stroke-width="0.8" marker-start="url(#da)" marker-end="url(#da)"/>`;
+  html+=`<line x1="${dxL}" y1="${wy}" x2="${wx}" y2="${wy}" stroke="${DIM}" stroke-width="0.5" stroke-dasharray="3 2" opacity=".6"/>`;
+  html+=`<line x1="${dxL}" y1="${wy+sh}" x2="${wx}" y2="${wy+sh}" stroke="${DIM}" stroke-width="0.5" stroke-dasharray="3 2" opacity=".6"/>`;
+  html+=`<text x="${dxL-5}" y="${wy+sh/2+4}" fill="${DIM}" font-family="JetBrains Mono" font-size="10" text-anchor="end">D=${s.D}"</text>`;
+
+  // B (above top flange)
+  const dyT=wy-22;
+  html+=`<line x1="${wx}" y1="${dyT}" x2="${wx+sw}" y2="${dyT}" stroke="${DIM}" stroke-width="0.8" marker-start="url(#da)" marker-end="url(#da)"/>`;
+  html+=`<line x1="${wx}" y1="${dyT}" x2="${wx}" y2="${wy-4}" stroke="${DIM}" stroke-width="0.5" stroke-dasharray="3 2" opacity=".6"/>`;
+  html+=`<line x1="${wx+sw}" y1="${dyT}" x2="${wx+sw}" y2="${wy-4}" stroke="${DIM}" stroke-width="0.5" stroke-dasharray="3 2" opacity=".6"/>`;
+  html+=`<text x="${wx+sw/2}" y="${dyT-5}" fill="${DIM}" font-family="JetBrains Mono" font-size="10" text-anchor="middle">B=${s.B}"</text>`;
+
+  // d lip — right side
+  const dxR=wx+sw+16;
+  html+=`<line x1="${dxR}" y1="${wy+st}" x2="${dxR}" y2="${wy+st+dl}" stroke="${DIM}" stroke-width="0.8" marker-start="url(#da)" marker-end="url(#da)"/>`;
+  html+=`<text x="${dxR+5}" y="${wy+st+dl/2+4}" fill="${DIM}" font-family="JetBrains Mono" font-size="10">d=${s.d}"</text>`;
+
+  // t — right of bottom flange
+  const txr=wx+sw+16;
+  html+=`<line x1="${txr}" y1="${wy+sh-st}" x2="${txr}" y2="${wy+sh}" stroke="${DIM}" stroke-width="0.8" marker-start="url(#da)" marker-end="url(#da)"/>`;
+  html+=`<text x="${txr+5}" y="${wy+sh-st/2+4}" fill="${DIM}" font-family="JetBrains Mono" font-size="10">t=${s.t}"</text>`;
+
+  // Section label
+  html+=`<text x="${VW-10}" y="18" fill="${BLUE}" font-family="Inter" font-size="13" font-weight="600" text-anchor="end">${s.id}</text>`;
+  html+=`<text x="${VW-10}" y="32" fill="${DIM}" font-family="JetBrains Mono" font-size="9" text-anchor="end">Lipped C-section · CSA S136-07</text>`;
+
+  svg.innerHTML = html;
+}
+
+// ── Init ──
+applyFilters();
+// Select first section by default
+if(DB.length) selectSection(DB[0].id);
+</script>
+</body>
+</html>

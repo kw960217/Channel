@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CFS C-Section Design · CSA S136-16</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#F9FAFB;--surface:#FFFFFF;--border:#E5E7EB;--border2:#D1D5DB;
+  --text:#111827;--muted:#6B7280;--subtle:#9CA3AF;
+  --blue:#2563EB;--blue-l:#EFF6FF;--blue-m:#BFDBFE;
+  --navy:#1B3A5C;--gold:#D97706;--gold-l:#FFFBEB;
+  --ok:#16A34A;--ok-bg:#F0FDF4;--fail:#DC2626;--fail-bg:#FEF2F2;
+  --warn:#D97706;--warn-bg:#FFFBEB;
+  --mono:'JetBrains Mono',monospace;--sans:'Inter',sans-serif;--radius:8px;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+html,body{height:100%;background:var(--bg);color:var(--text);font-family:var(--sans);font-size:14px;}
+header{height:52px;padding:0 20px;background:var(--navy);border-bottom:1px solid #0f2744;
+  display:flex;align-items:center;gap:16px;position:sticky;top:0;z-index:100;}
+.logo{font-size:15px;font-weight:600;color:#fff;display:flex;align-items:center;gap:8px;white-space:nowrap;}
+.logo-dot{width:8px;height:8px;border-radius:50%;background:var(--blue);flex-shrink:0;}
+.nav-link{font-family:var(--mono);font-size:10px;color:rgba(255,255,255,.6);
+  border:1px solid rgba(255,255,255,.2);padding:3px 10px;border-radius:4px;
+  text-decoration:none;letter-spacing:.04em;transition:all .15s;}
+.nav-link:hover{background:rgba(255,255,255,.12);color:#fff;}
+.std-badge{margin-left:auto;font-family:var(--mono);font-size:10px;color:rgba(255,255,255,.55);
+  border:1px solid rgba(255,255,255,.15);padding:3px 8px;border-radius:4px;letter-spacing:.04em;white-space:nowrap;}
+.sel-bar{background:var(--surface);border-bottom:1px solid var(--border);
+  padding:10px 20px;display:flex;align-items:center;gap:12px;flex-wrap:wrap;}
+.sel-label{font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--blue);white-space:nowrap;}
+.sel-bar select{font-family:var(--mono);font-size:12px;font-weight:600;color:var(--navy);
+  background:var(--blue-l);border:1.5px solid var(--blue);padding:5px 10px;border-radius:6px;
+  outline:none;cursor:pointer;}
+.sel-bar select:focus{box-shadow:0 0 0 3px rgba(37,99,235,.15);}
+.sel-chips{display:flex;gap:6px;flex-wrap:wrap;align-items:center;}
+.sel-chip{font-family:var(--mono);font-size:10px;padding:2px 8px;border-radius:4px;
+  border:1px solid var(--border2);background:var(--bg);color:var(--navy);}
+.sel-chip b{color:var(--blue);}
+.sel-clear{font-size:11px;color:var(--muted);cursor:pointer;background:none;border:none;
+  font-family:var(--sans);padding:2px 6px;border-radius:4px;}
+.sel-clear:hover{color:var(--fail);}
+.shell{display:grid;grid-template-columns:272px 1fr;height:calc(100vh - 52px - 48px);}
+.inputs{background:var(--surface);border-right:1px solid var(--border);
+  overflow-y:auto;padding:14px 16px;scrollbar-width:thin;scrollbar-color:var(--border) transparent;}
+.inp-section{margin-bottom:16px;}
+.inp-section h4{font-size:10px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;
+  color:var(--muted);margin-bottom:8px;padding-bottom:5px;border-bottom:1px solid var(--border);}
+.inp-row{margin-bottom:8px;}
+.inp-row label{display:block;font-size:11px;font-weight:500;color:var(--muted);margin-bottom:3px;}
+.inp-inner{display:flex;align-items:center;gap:5px;}
+.inp-inner input,.inp-inner select{flex:1;background:var(--bg);border:1px solid var(--border2);
+  color:var(--text);font-family:var(--mono);font-size:12px;padding:5px 8px;
+  border-radius:5px;outline:none;transition:border-color .12s;}
+.inp-inner input:focus,.inp-inner select:focus{border-color:var(--blue);box-shadow:0 0 0 2px rgba(37,99,235,.12);}
+.inp-inner input.from-db{background:var(--blue-l);border-color:var(--blue-m);color:var(--navy);font-weight:600;}
+.unit{font-size:10px;color:var(--muted);min-width:26px;text-align:right;font-family:var(--mono);}
+.right{display:flex;flex-direction:column;overflow:hidden;}
+.diagram-wrap{flex:1;display:flex;align-items:center;justify-content:center;
+  background:var(--surface);border-bottom:1px solid var(--border);
+  position:relative;overflow:hidden;min-height:0;}
+.diagram-wrap::before{content:'';position:absolute;inset:0;pointer-events:none;
+  background-image:linear-gradient(var(--border) 1px,transparent 1px),
+    linear-gradient(90deg,var(--border) 1px,transparent 1px);
+  background-size:32px 32px;opacity:.45;}
+#diagram{position:relative;z-index:1;overflow:visible;}
+.footnote{background:var(--bg);border-top:1px solid var(--border);border-bottom:1px solid var(--border);
+  padding:5px 16px;display:flex;align-items:center;gap:0;flex-shrink:0;min-height:26px;}
+.fn-label{font-size:9px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;
+  color:var(--muted);margin-right:12px;white-space:nowrap;flex-shrink:0;}
+.fn-items{display:flex;gap:6px;flex-wrap:wrap;align-items:center;}
+.fn-item{font-family:var(--mono);font-size:10px;padding:1px 7px;border-radius:3px;
+  border:1px solid var(--border2);background:var(--surface);white-space:nowrap;}
+.fn-item.fn-warn{border-color:#FDE68A;background:var(--warn-bg);color:#B45309;}
+.fn-item.fn-full{border-color:var(--border);background:var(--bg);color:var(--muted);}
+.fn-empty{font-family:var(--mono);font-size:10px;color:var(--subtle);font-style:italic;}
+.results{background:var(--surface);border-top:1px solid var(--border);
+  display:grid;grid-template-columns:repeat(5,1fr);min-height:72px;flex-shrink:0;}
+.res-cell{padding:9px 12px;border-right:1px solid var(--border);display:flex;flex-direction:column;gap:2px;}
+.res-cell:last-child{border-right:none;}
+.res-lbl{font-size:9px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);}
+.res-val{font-family:var(--mono);font-size:19px;font-weight:500;line-height:1.2;}
+.res-sub{font-size:9px;color:var(--muted);font-family:var(--mono);line-height:1.4;}
+.chip{display:inline-block;font-size:9px;font-weight:700;padding:1px 6px;border-radius:3px;letter-spacing:.05em;}
+.chip.ok{background:var(--ok-bg);color:var(--ok);}
+.chip.fail{background:var(--fail-bg);color:var(--fail);}
+.chip.warn{background:var(--warn-bg);color:var(--warn);}
+.chip.na{background:var(--bg);color:var(--muted);}
+@media(max-width:800px){.shell{grid-template-columns:1fr;height:auto;}.results{grid-template-columns:repeat(2,1fr);}}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo"><div class="logo-dot"></div>CFS C-Section Design</div>
+  <a class="nav-link" href="cssbi_stud_index.html">⊡ Section Index</a>
+  <span class="std-badge">CSA S136-16 (R2021) · AISI S100-16 · LSD · φ = 0.90</span>
+</header>
+
+<div class="sel-bar">
+  <span class="sel-label">CSSBI Section</span>
+  <select id="studSel" onchange="loadStud(this.value)">
+    <option value="">— Select from CSSBI database (45 sections) —</option>
+  </select>
+  <div class="sel-chips" id="selChips">
+    <span class="fn-empty">No section loaded — enter geometry manually or select above</span>
+  </div>
+  <button class="sel-clear" id="selClear" style="display:none" onclick="clearStud()">✕ Clear</button>
+</div>
+
+<div class="shell">
+  <aside class="inputs">
+    <div class="inp-section">
+      <h4>Applied Loads</h4>
+      <div class="inp-row"><label>Wind / Roof Load (WL)</label>
+        <div class="inp-inner"><input type="number" id="wl" value="1000" step="50"><span class="unit">Pa</span></div></div>
+      <div class="inp-row"><label>Service Factor (f)</label>
+        <div class="inp-inner"><input type="number" id="sf" value="0.75" step="0.05" min="0.1" max="1"><span class="unit">—</span></div></div>
+      <div class="inp-row"><label>Tributary Width (W)</label>
+        <div class="inp-inner"><input type="number" id="tw" value="1.0" step="0.1"><span class="unit">m</span></div></div>
+      <div class="inp-row"><label>Beam Span (L)</label>
+        <div class="inp-inner"><input type="number" id="span" value="3.0" step="0.1"><span class="unit">m</span></div></div>
+      <div class="inp-row"><label>Load Factor (α)</label>
+        <div class="inp-inner"><input type="number" id="lf" value="1.4" step="0.05"><span class="unit">—</span></div></div>
+      <div class="inp-row"><label>Deflection Limit</label>
+        <div class="inp-inner">
+          <select id="deflim">
+            <option value="360">L / 360</option>
+            <option value="240">L / 240</option>
+            <option value="180">L / 180</option>
+            <option value="120">L / 120</option>
+          </select>
+        </div></div>
+    </div>
+    <div class="inp-section">
+      <h4>Section Geometry — Lipped C</h4>
+      <div class="inp-row"><label>Web Depth D' (out-to-out)</label>
+        <div class="inp-inner"><input type="number" id="cD" value="6.0" step="0.125"><span class="unit">in.</span></div></div>
+      <div class="inp-row"><label>Flange Width B' (out-to-out)</label>
+        <div class="inp-inner"><input type="number" id="cB" value="1.625" step="0.0625"><span class="unit">in.</span></div></div>
+      <div class="inp-row"><label>Lip Length d' (out-to-out)</label>
+        <div class="inp-inner"><input type="number" id="cd" value="0.5" step="0.0625"><span class="unit">in.</span></div></div>
+      <div class="inp-row"><label>Inner Radius R</label>
+        <div class="inp-inner"><input type="number" id="cR" value="0.1526" step="0.03125"><span class="unit">in.</span></div></div>
+      <div class="inp-row"><label>Thickness t</label>
+        <div class="inp-inner"><input type="number" id="ct" value="0.0451" step="0.001"><span class="unit">in.</span></div></div>
+      <div class="inp-row"><label>Yield Strength Fy</label>
+        <div class="inp-inner"><input type="number" id="cFy" value="50" step="1"><span class="unit">ksi</span></div></div>
+      <div class="inp-row"><label>Unbraced Length</label>
+        <div class="inp-inner"><input type="number" id="cLunb" value="3.0" step="0.1"><span class="unit">m</span></div></div>
+    </div>
+    <div class="inp-section">
+      <h4>Web Crippling · G5.2 (fastened)</h4>
+      <div class="inp-row"><label>Bearing Length N</label>
+        <div class="inp-inner"><input type="number" id="cN" value="2.0" step="0.25"><span class="unit">in.</span></div></div>
+      <div class="inp-row"><label>Loading Case</label>
+        <div class="inp-inner">
+          <select id="cWcCase">
+            <option value="EOF">End · one flange (EOF)</option>
+            <option value="IOF">Interior · one flange (IOF)</option>
+            <option value="ETF">End · two flange (ETF)</option>
+            <option value="ITF">Interior · two flange (ITF)</option>
+          </select>
+        </div></div>
+      <div class="inp-row"><label style="font-style:italic;color:var(--subtle)">Rf = α · w · L / 2 (auto-computed)</label></div>
+    </div>
+  </aside>
+
+  <div class="right">
+    <div class="diagram-wrap">
+      <svg id="diagram" width="560" height="360" viewBox="0 0 560 360" style="overflow:visible"></svg>
+    </div>
+    <div class="footnote">
+      <span class="fn-label">Eff. Width</span>
+      <div class="fn-items" id="fnItems"><span class="fn-empty">—</span></div>
+    </div>
+    <div class="results">
+      <div class="res-cell">
+        <div class="res-lbl">Deflection · L1</div>
+        <div class="res-val" id="rv_defl" style="color:var(--muted)">—</div>
+        <div class="res-sub" id="rb_defl"></div>
+        <span class="chip na" id="rc_defl"></span>
+      </div>
+      <div class="res-cell">
+        <div class="res-lbl">Yielding · F3.1</div>
+        <div class="res-val" id="rv_yield" style="color:var(--muted)">—</div>
+        <div class="res-sub" id="rb_yield"></div>
+        <span class="chip na" id="rc_yield"></span>
+      </div>
+      <div class="res-cell">
+        <div class="res-lbl">LTB · F3.2</div>
+        <div class="res-val" id="rv_ltb" style="color:var(--muted)">—</div>
+        <div class="res-sub" id="rb_ltb"></div>
+        <span class="chip na" id="rc_ltb"></span>
+      </div>
+      <div class="res-cell">
+        <div class="res-lbl">Distortional · F4</div>
+        <div class="res-val" id="rv_dist" style="color:var(--muted)">—</div>
+        <div class="res-sub" id="rb_dist"></div>
+        <span class="chip na" id="rc_dist"></span>
+      </div>
+      <div class="res-cell">
+        <div class="res-lbl">Web Crippling · G5</div>
+        <div class="res-val" id="rv_wc" style="color:var(--muted)">—</div>
+        <div class="res-sub" id="rb_wc"></div>
+        <span class="chip na" id="rc_wc"></span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- External files — same folder required -->
+<script src="cssbi_db.js"></script>
+<script src="calc_engine.js"></script>
+
+<!-- UI wiring only — no calculation logic here -->
+<script>
+// Build stud dropdown from CSSBI_DB (loaded via cssbi_db.js)
+(function(){
+  const sel=document.getElementById('studSel');
+  const depths=[...new Set(CSSBI_DB.map(s=>s.id.split('S')[0]))];
+  depths.forEach(dep=>{
+    const g=document.createElement('optgroup');
+    g.label=dep+' series  (D='+CSSBI_DB.find(s=>s.id.startsWith(dep+'S'))?.D+'" web)';
+    CSSBI_DB.filter(s=>s.id.startsWith(dep+'S')).forEach(s=>{
+      const o=document.createElement('option');
+      o.value=s.id;
+      o.textContent=s.id+'   —   t='+s.t+'",  Ix='+s.Ix+' in\u2074';
+      g.appendChild(o);
+    });
+    sel.appendChild(g);
+  });
+})();
+
+// Load section from database into input fields
+const DB_FIELDS=['cD','cB','cd','cR','ct'];
+const DB_KEYS  =['D', 'B', 'd', 'R', 't'];
+function loadStud(id){
+  if(!id)return;
+  const s=cssbiGet(id);
+  if(!s)return;
+  DB_KEYS.forEach((k,i)=>{
+    const el=document.getElementById(DB_FIELDS[i]);
+    el.value=s[k]; el.classList.add('from-db');
+  });
+  document.getElementById('cFy').value=50;
+  document.getElementById('cFy').classList.add('from-db');
+  const ga=CSSBI_GAGE_NAMES[parseFloat(s.t.toFixed(4))]||'';
+  document.getElementById('selChips').innerHTML=
+    `<span class="sel-chip">D=<b>${s.D}"</b></span>`+
+    `<span class="sel-chip">B=<b>${s.B}"</b></span>`+
+    `<span class="sel-chip">t=<b>${s.t}"</b>${ga?' · '+ga:''}</span>`+
+    `<span class="sel-chip">Ix=<b>${s.Ix} in\u2074</b></span>`+
+    `<span class="sel-chip">Fy=<b>50 ksi</b></span>`;
+  document.getElementById('selClear').style.display='inline';
+  calc();
+}
+function clearStud(){
+  DB_FIELDS.concat(['cFy']).forEach(id=>document.getElementById(id).classList.remove('from-db'));
+  document.getElementById('studSel').value='';
+  document.getElementById('selChips').innerHTML=
+    '<span class="fn-empty">No section loaded — enter geometry manually or select above</span>';
+  document.getElementById('selClear').style.display='none';
+  calc();
+}
+
+// Init — calc() is defined in calc_engine.js
+calc();
+document.querySelectorAll('input,select').forEach(el=>{
+  el.addEventListener('input',calc);
+  el.addEventListener('change',calc);
+});
+</script>
+</body>
+</html>
